@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>聚英云平台 V4.0 — 产品原型</title>
+<style>
+/* ========== CSS Reset & Base ========= */
+* { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --primary:#1a73e8; --primary-dark:#1557b0; --primary-light:#e8f0fe;
+  --success:#34a853; --warning:#fbbc04; --danger:#ea4335;
+  --bg-main:#f5f7fa; --bg-white:#fff; --bg-sidebar:#1e293b;
+  --text-primary:#1f2937; --text-secondary:#6b7280; --text-light:#9ca3af;
+  --border:#e5e7eb; --border-dark:#d1d5db;
+  --shadow:0 1px 3px rgba(0,0,0,.08); --shadow-lg:0 4px 12px rgba(0,0,0,.12);
+  --radius:8px; --radius-sm:4px;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+  font-size:14px;color:var(--text-primary);background:var(--bg-main);line-height:1.6
+}
+body{display:flex;height:100vh;overflow:hidden}
+a{color:var(--primary);text-decoration:none}
+
+/* ========== Sidebar ========= */
+.sidebar{width:240px;background:var(--bg-sidebar);color:#cbd5e1;display:flex;flex-direction:column;flex-shrink:0;transition:.3s}
+.sidebar-header{padding:20px;border-bottom:1px solid #334155;display:flex;align-items:center;gap:12px}
+.logo-box{width:36px;height:36px;background:linear-gradient(135deg,var(--primary),#7c3aed);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:bold;color:#fff}
+.brand-text h1{font-size:18px;font-weight:600;color:#fff;margin:0}
+.brand-text span{font-size:11px;color:var(--text-light)}
+
+/* Nav */
+.nav-section{padding:12px 0}
+.nav-label{font-size:11px;text-transform:uppercase;color:var(--text-light);padding:8px 20px;letter-spacing:1px}
+.nav-item{display:flex;align-items:center;padding:10px 20px;cursor:pointer;transition:.2s;gap:12px;color:#94a3b8;border-left:3px solid transparent}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#e2e8f0}
+.nav-item.active{background:rgba(26,115,232,.15);color:#60a5fa;border-left-color:var(--primary)}
+.nav-item .icon{width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.nav-item .badge{margin-left:auto;background:var(--danger);color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;font-weight:600}
+
+/* ========== Main Content ========= */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:56px;background:var(--bg-white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;flex-shrink:0}
+.breadcrumb{font-size:13px;color:var(--text-secondary)}
+.breadcrumb strong{color:var(--text-primary)}
+.search-bar{margin-left:auto;width:260px;position:relative}
+.search-bar input{width:100%;padding:7px 14px 7px 36px;border:1px solid var(--border);border-radius:20px;font-size:13px;outline:none;transition:.2s}
+.search-bar input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+.search-bar .search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-light)}
+.topbar-right{display:flex;align-items:center;gap:16px}
+.topbar-btn{position:relative;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s;color:var(--text-secondary)}
+.topbar-btn:hover{background:var(--bg-main);color:var(--text-primary)}
+.topbar-btn .dot{position:absolute;top:6px;right:6px;width:8px;height:8px;background:var(--danger);border-radius:50%}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:13px}
+
+/* Content area */
+.content{flex:1;overflow:auto;padding:24px}
+.page-title{font-size:22px;font-weight:700;margin-bottom:4px}
+.page-desc{color:var(--text-secondary);font-size:13px;margin-bottom:20px}
+
+/* ========== Cards & Stats ========= */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:var(--bg-white);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);display:flex;align-items:center;gap:16px}
+.stat-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.stat-info h3{font-size:24px;font-weight:700;line-height:1.2}
+.stat-info p{font-size:12px;color:var(--text-secondary);margin-top:2px}
+.stat-trend{font-size:11px;padding:2px 6px;border-radius:4px;margin-top:4px;display:inline-block}
+.trend-up{color:var(--success);background:#e6f4ea}
+.trend-down{color:var(--danger);background:#fce8e6}
+
+/* Grid */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px;margin-bottom:24px}
+.card{background:var(--bg-white);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-header h3{font-size:15px;font-weight:600}
+.card-body{padding:20px}
+
+/* Table */
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{text-align:left;padding:10px 14px;font-size:12px;font-weight:600;color:var(--text-secondary);background:#f9fafb;border-bottom:1px solid var(--border);white-space:nowrap}
+.data-table td{padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:#fafbfc}
+
+/* Tags */
+.tag{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.tag-success{background:#e6f4ea;color:#137333}.tag-warning{background:#fef7e0;color:#b06000}.tag-danger{background:#fce8e6;color:#c5221f}.tag-info{background:#e8f0fe;color:#1967d2}.tag-gray{background:#f3f4f6;color:#6b7280}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid transparent;transition:.2s}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-dark)}
+.btn-outline{background:transparent;border-color:var(--border);color:var(--text-primary)}.btn-outline:hover{border-color:var(--primary);color:var(--primary)}
+.btn-success{background:var(--success);color:#fff}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Tabs */
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:20px}
+.tab{padding:10px 20px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text-secondary);border-bottom:2px solid transparent;margin-bottom:-2px;transition:.2s}
+.tab:hover{color:var(--text-primary)}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+
+/* Progress bar */
+.progress-bar{height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;transition:.3s}
+
+/* Form elements */
+.form-row{display:flex;gap:16px;margin-bottom:16px;align-items:center}
+.form-group{flex:1}
+.form-group label{display:block;font-size:12px;font-weight:500;color:var(--text-secondary);margin-bottom:4px}
+.form-control{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:13px;outline:none;transition:.2s}
+.form-control:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+
+/* Page sections hidden by default */
+.page-section{display:none}.page-section.active{display:block}
+
+/* Dashboard specific */
+.dashboard-grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto auto auto;gap:16px}
+.dash-card-1{grid-column:span 2}.dash-card-2{grid-column:span 1}.dash-card-3{grid-column:span 1}.dash-card-4{grid-column:span 2}
+
+/* Mini chart placeholder */
+.mini-chart{height:80px;display:flex;align-items:flex-end;gap:4px;padding:10px 0}
+.mc-bar{flex:1;background:var(--primary);border-radius:3px 3px 0 0;min-height:8px;opacity:.7;transition:.3s}
+.mc-bar:hover{opacity:1}
+
+/* Alert item */
+.alert-item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.alert-item:last-child{border-bottom:none}
+.alert-dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex-shrink:0}
+.alert-content h4{font-size:13px;font-weight:500;margin-bottom:2px}
+.alert-content p{font-size:12px;color:var(--text-secondary)}
+.alert-time{font-size:11px;color:var(--text-light);margin-left:auto;white-space:nowrap}
+
+/* Device status indicator */
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+.status-online{background:var(--success)}.status-offline{background:var(--text-light)}.status-warn{background:var(--warning)}.status-error{background:var(--danger)}
+
+/* Rule flow */
+.rule-flow{display:flex;align-items:center;gap:8px;padding:20px;background:#f9fafb;border-radius:var(--radius)}
+.rule-node{padding:10px 18px;background:var(--bg-white);border:1px solid var(--border);border-radius:6px;font-size:12px;font-weight:500;text-align:center}
+.rule-arrow{color:var(--text-light);font-size:18px}
+.rule-trigger{border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
+.rule-action{border-color:var(--success);color:var(--success);background:#e6f4ea}
+
+/* Maintenance timeline */
+.timeline{position:relative;padding-left:30px}
+.timeline::before{content:'';position:absolute;left:9px;top:0;bottom:0;width:2px;background:var(--border)}
+.tl-item{position:relative;margin-bottom:20px}
+.tl-dot{position:absolute;left:-25px;top:4px;width:12px;height:12px;border-radius:50%;border:2px solid var(--primary);background:#fff}
+.tl-date{font-size:11px;color:var(--text-light);margin-bottom:2px}
+.tl-content{font-size:13px}
+
+/* Big Screen preview */
+.screen-preview{aspect-ratio:16/9;background:linear-gradient(135deg,#0f172a,#1e293b);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:13px;position:relative;overflow:hidden}
+.screen-preview .screen-overlay{position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(0,0,0,.5));display:flex;align-items:flex-end;padding:16px;gap:8px}
+.screen-tag{padding:4px 12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:4px;font-size:11px;color:#94a3b8;cursor:pointer;transition:.2s}
+.screen-tag:hover{background:rgba(26,115,232,.2);border-color:var(--primary);color:#60a5fa}
+
+/* Empty state */
+.empty-state{padding:60px 20px;text-align:center}
+.empty-state .icon{font-size:48px;margin-bottom:12px}
+.empty-state h3{font-size:16px;margin-bottom:4px}
+.empty-state p{color:var(--text-secondary);font-size:13px}
+
+/* Modal overlay for detail views */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:999;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:var(--bg-white);border-radius:12px;width:640px;max-height:80vh;overflow-y:auto;box-shadow:var(--shadow-lg)}
+.modal-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:between}
+.modal-header h3{font-size:17px;font-weight:600}
+.modal-close{cursor:pointer;font-size:20px;color:var(--text-light);background:none;border:none;padding:4px 8px}
+.modal-body{padding:24px}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+
+/* Responsive */
+@media(max-width:1200px){.dashboard-grid{grid-template-columns:1fr 1fr}.dash-card-1,.dash-card-2,.dash-card-3,.dash-card-4{grid-column:span 1}}
+@media(max-width:768px){.sidebar{width:64px}.sidebar .brand-text,.nav-label,.nav-item span:not(.icon):not(.badge){display:none}}
+
+/* Prototype badge */
+.proto-badge{position:fixed;top:12px;right:12px;z-index:99;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;font-size:11px;padding:4px 12px;border-radius:20px;font-weight:600;letter-spacing:.5px;pointer-events:none}
+</style>
+</head>
+<body>
+
+<div class="proto-badge">🔮 V4.0 PROTOTYPE</div>
+
+<!-- ==================== SIDEBAR ==================== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo-box">聚</div>
+    <div class="brand-text"><h1>聚英云平台</h1><span>JuyingIoT Cloud V4.0</span></div>
+  </div>
+  
+  <nav class="nav-section">
+    <div class="nav-label">总览</div>
+    <div class="nav-item active" data-page="dashboard"><span class="icon">📊</span><span>工作台</span></div>
+    
+    <div class="nav-label">核心业务</div>
+    <div class="nav-item" data-page="screen"><span class="icon">🖥️</span><span>大屏管理</span><span class="badge">新</span></div>
+    <div class="nav-item" data-page="scene"><span class="icon">🎬</span><span>场景管理</span></div>
+    <div class="nav-item" data-page="device"><span class="icon">📡</span><span>设备管理</span></div>
+    <div class="nav-item" data-page="gateway"><span class="icon">🌐</span><span>网关管理</span><span class="badge">新</span></div>
+    
+    <div class="nav-label">数据与分析</div>
+    <div class="nav-item" data-page="datacenter"><span class="icon">📈</span><span>数据中心</span><span class="badge">新</span></div>
+    
+    <div class="nav-label">智能运维</div>
+    <div class="nav-item" data-page="alarm"><span class="icon">🚨</span><span>报警中心</span><span class="badge">3</span></div>
+    <div class="nav-item" data-page="rule"><span class="icon">⚡</span><span>规则引擎</span><span class="badge">新</span></div>
+    <div class="nav-item" data-page="maintenance"><span class="icon">🔧</span><span>维保管理</span><span class="badge">新</span></div>
+  </nav>
+</aside>
+
+<!-- ==================== MAIN AREA ==================== -->
+<main class="main">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="breadcrumb" id="breadcrumb">工作台 / <strong>概览</strong></div>
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="搜索设备、场景、大屏..." />
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-btn" title="通知"><span>🔔</span><span class="dot"></span></div>
+      <div class="topbar-btn" title="设置"><span>⚙️</span></div>
+      <div class="topbar-btn" title="帮助"><span>❓</span></div>
+      <div class="user-avatar" title="产品经理 PM">PM</div>
+    </div>
+  </header>
+
+  <div class="content">
+
+<!-- ============================================================
+     PAGE 1: DASHBOARD (工作台)
+     ============================================================ -->
+<section class="page-section active" id="page-dashboard">
+<h2 class="page-title">工作台</h2>
+<p class="page-desc">实时掌握所有设备运行状态与关键指标</p>
+
+<!-- 统计卡片 -->
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#e8f0fe;color:#1a73e8">📡</div>
+    <div class="stat-info">
+      <h3>1,286</h3>
+      <p>设备总数</p>
+      <span class="trend trend-up">↑ +23 本月新增</span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#e6f4ea;color:#34a853">✅</div>
+    <div class="stat-info">
+      <h3>1,142</h3>
+      <p>在线设备</p>
+      <span class="trend trend-up">↑ 88.8% 在线率</span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#fef7e0;color:#f9ab00">⚠️</div>
+    <div class="stat-info">
+      <h3>47</h3>
+      <p>告警中</h3>
+      <span class="trend trend-down">↓ -12 较昨日</span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#fce8e6;color:#ea4335">❌</div>
+    <div class="stat-info">
+      <h3>97</h3>
+      <p>离线设备</p>
+      <span class="trend trend-down">↑ +5 需关注</span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#f3e8ff;color:#9333ea">🖥️</div>
+    <div class="stat-info">
+      <h3>18</h3>
+      <p>活跃大屏</p>
+      <span class="trend trend-up">↑ +3 本周</span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#e0f2fe;color:#0284c7">🔧</div>
+    <div class="stat-info">
+      <h3>12</h3>
+      <p>待处理工单</p>
+      <span class="trend trend-warning">→ 按时完成率 92%</span>
+    </div>
+  </div>
+</div>
+
+<!-- 主内容区 -->
+<div class="dashboard-grid">
+  <!-- 设备在线趋势 -->
+  <div class="card dash-card-1">
+    <div class="card-header">
+      <h3>📈 设备在线趋势（近7天）</h3>
+      <select style="border:1px solid var(--border);border-radius:4px;padding:4px 8px;font-size:12px">
+        <option>近7天</option><option>近30天</option><option>近90天</option>
+      </select>
+    </div>
+    <div class="card-body">
+      <div class="mini-chart" style="height:160px">
+        <div class="mc-bar" style="height:65%"></div><div class="mc-bar" style="height:70%"></div>
+        <div class="mc-bar" style="height:58%"></div><div class="mc-bar" style="height:75%"></div>
+        <div class="mc-bar" style="height:82%"></div><div class="mc-bar" style="height:78%"></div>
+        <div class="mc-bar" style="height:89%"></div>
+        <div class="mc-bar" style="height:85%"></div>
+        <div class="mc-bar" style="height:88%"></div><div class="mc-bar" style="height:92%"></div>
+        <div class="mc-bar" style="height:87%"></div><div class="mc-bar" style="height:91%"></div>
+        <div class="mc-bar" style="height:93%"></div><div class="mc-bar" style="height:88%"></div>
+        <div class="mc-bar" style="height:95%" style="opacity:1"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--text-light)">
+        <span>04/09</span><span>04/10</span><span>04/11</span><span>04/12</span><span>04/13</span><span>04/14</span><span>04/15 今天</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 快捷操作 -->
+  <div class="card dash-card-2">
+    <div class="card-header"><h3>⚡ 快捷操作</h3></div>
+    <div class="card-body" style="display:flex;flex-direction:column;gap:10px">
+      <button class="btn btn-primary" onclick="switchPage('screen')" style="justify-content:center">➕ 创建大屏</button>
+      <button class="btn btn-outline" onclick="switchPage('device')" style="justify-content:center">📡 添加设备</button>
+      <button class="btn btn-outline" onclick="switchPage('scene')" style="justify-content:center">🎬 新建场景</button>
+      <button class="btn btn-outline" onclick="switchPage('gateway')" style="justify-content:center">🌐 注册网关</button>
+      <button class="btn btn-outline" onclick="switchPage('alarm')" style="justify-content:center">🚨 查看告警</button>
+    </div>
+  </div>
+
+  <!-- 最新告警 -->
+  <div class="card dash-card-3">
+    <div class="card-header">
+      <h3>🚨 最新告警</h3>
+      <a href="#" onclick="switchPage('alarm');return false" style="font-size:12px">查看全部 →</a>
+    </div>
+    <div class="card-body" style="padding:12px 20px">
+      <div class="alert-item">
+        <div class="alert-dot" style="background:var(--danger)"></div>
+        <div class="alert-content"><h4>液位传感器 #DTU-082 超限报警</h4><p>当前值 52mm > 阈值 50mm | 农业大棚A区</p></div>
+        <span class="alert-time">3分钟前</span>
+      </div>
+      <div class="alert-item">
+        <div class="alert-dot" style="background:var(--warning)"></div>
+        <div class="alert-content"><h4>温度传感器 #TH-015 高温预警</h4><p>当前值 38.5°C > 预警阈值 35°C</p></div>
+        <span class="alert-time">15分钟前</span>
+      </div>
+      <div class="alert-item">
+        <div class="alert-dot" style="background:var(--danger)"></div>
+        <div class="alert-content"><h4>网关 GW-SZ-003 离线</h4><p>最后心跳时间 2026-04-15 03:42:18</p></div>
+        <span class="alert-time">1小时前</span>
+      </div>
+      <div class="alert-item">
+        <div class="alert-dot" style="background:var(--warning)"></div>
+        <div class="alert-content"><h4>电表 EM-007 用量异常</h4><p>日用量较均值偏高 45%</p></div>
+        <span class="alert-time">2小时前</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 设备分布 -->
+  <div class="card dash-card-4">
+    <div class="card-header"><h3>📍 设备区域分布 Top 5</h3></div>
+    <div class="card-body">
+      <table class="data-table">
+        <tr><th>区域</th><th>设备数</th><th>在线</th><th>离线</th><th>在线率</th></tr>
+        <tr><td>广州总部园区</td><td>386</td><td><span class="status-dot status-online"></span>358</td><td>28</td><td><div class="progress-bar"><div class="progress-fill" style="width:93%;background:var(--success)"></div></div></td></tr>
+        <tr><td>深圳分部基地</td><td>245</td><td><span class="status-dot status-online"></span>221</td><td>24</td><td><div class="progress-bar"><div class="progress-fill" style="width:90%;background:var(--success)"></div></div></td></tr>
+        <tr><td>上海数据中心</td><td>198</td><td><span class="status-dot status-online"></span>176</td><td>22</td><td><div class="progress-bar"><div class="progress-fill" style="width:89%;background:var(--success)"></div></div></td></tr>
+        <tr><td>东莞制造工厂</td><td>167</td><td><span class="status-dot status-warn"></span>142</td><td>25</td><td><div class="progress-bar"><div class="progress-fill" style="width:85%;background:var(--warning)"></div></div></td></tr>
+        <tr><td>武汉研发中心</td><td>128</td><td><span class="status-dot status-online"></span>118</td><td>10</td><td><div class="progress-bar"><div class="progress-fill" style="width:92%;background:var(--success)"></div></div></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- 最近活动 -->
+  <div class="card dash-card-3">
+    <div class="card-header"><h3>🕐 最近动态</h3></div>
+    <div class="card-body" style="padding:12px 20px">
+      <div class="timeline">
+        <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">05:02</div><div class="tl-content">管理员 <b>张工</b> 完成了「智慧农业大屏」的编辑并发布</div></div>
+        <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">04:35</div><div class="tl-content">设备 <b>#DTU-082</b> 触发液位超限告警，已自动推送通知</div></div>
+        <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">03:42</div><div class="tl-content">网关 <b>GW-SZ-003</b> 离线，已生成维保工单 #WO-2026-0415</div></div>
+        <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">02:18</div><div class="tl-content">新增场景 <b>「温室环境监控」</b> ，绑定 12 台设备</div></div>
+        <div class="tl-item"><div class="tl-dot"></div><div class="tl-date">01:00</div><div class="tl-content">系统自动执行数据备份任务，共备份 <b>2.3GB</b> 数据</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+
+<!-- ============================================================
+     PAGE 2: 大屏管理 (Screen Management)
+     ============================================================ -->
+<section class="page-section" id="page-screen">
+<h2 class="page-title">大屏管理</h2>
+<p class="page-desc">创建、管理和分享数据可视化大屏 — 支持 2D/3D/GIS 多种模式</p>
+
+<div class="btn-group" style="margin-bottom:20px">
+  <button class="btn btn-primary">➕ 新建大屏</button>
+  <button class="btn btn-outline">📥 导入模板</button>
+  <button class="btn btn-outline">🏪 模板市场</button>
+</div>
+
+<!-- 大屏卡片列表 -->
+<div class="card-grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+  <!-- 大屏卡片 1 -->
+  <div class="card" style="cursor:pointer">
+    <div class="screen-preview" style="height:180px;background:linear-gradient(135deg,#0c1929,#162544)">
+      <div style="position:absolute;top:20px;left:20px;color:#60a5fa;font-size:12px;font-weight:600">智慧农业监控中心</div>
+      <div style="position:absolute;bottom:40px;left:20px;right:20px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+        <div style="background:rgba(26,115,232,.15);border:1px solid rgba(26,115,232,.3);border-radius:4px;padding:8px;text-align:center"><div style="font-size:18px;color:#60a5fa;font-weight:bold">1,286</div><div style="font-size:10px;color:#94a3b8">设备总数</div></div>
+        <div style="background:rgba(52,168,83,.15);border:1px solid rgba(52,168,83,.3);border-radius:4px;padding:8px;text-align:center"><div style="font-size:18px;color:#34a853;font-weight:bold">88.8%</div><div style="font-size:10px;color:#94a3b8">在线率</div></div>
+        <div style="background:rgba(234,67,53,.15);border:1px solid rgba(234,67,53,.3);border-radius:4px;padding:8px;text-align:center"><div style="font-size:18px;color:#ea4335;font-weight:bold">47</div><div style="font-size:10px;color:#94a3b8">告警数</div></div>
+      </div>
+      <div class="screen-overlay">
+        <span class="screen-tag">预览</span><span class="screen-tag">编辑</span><span class="screen-tag">分享</span>
+      </div>
+    </div>
+    <div style="padding:14px 16px">
+      <h4 style="font-size:14px;font-weight:600;margin-bottom:6px">🌾 智慧农业监控大屏</h4>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span class="tag tag-success">已发布</span>
+        <span style="font-size:11px;color:var(--text-light)">更新于 2026-04-14</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 大屏卡片 2 -->
+  <div class="card" style="cursor:pointer">
+    <div class="screen-preview" style="height:180px;background:linear-gradient(135deg,#1a0a2e,#16113b)">
+      <div style="position:absolute;top:20px;left:20px;color:#c084fc;font-size:12px;font-weight:600">城市排水 GIS 监控</div>
+      <div style="position:absolute;inset:20px;border:1px solid rgba(192,132,252,.2);border-radius:8px;display:flex;align-items:center;justify-content:center">
+        <div style="font-size:32px;opacity:.3">🗺️ GIS Map</div>
+      </div>
+      <div class="screen-overlay"><span class="screen-tag">预览</span><span class="screen-tag">编辑</span><span class="screen-tag">分享</span></div>
+    </div>
+    <div style="padding:14px 16px">
+      <h4 style="font-size:14px;font-weight:600;margin-bottom:6px">🗺️ 城市排水GIS大屏</h4>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span class="tag tag-success">已发布</span>
+        <span style="font-size:11px;color:var(--text-light)">更新于 2026-04-12</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 大屏卡片 3 -->
+  <div class="card" style="cursor:pointer">
+    <div class="screen-preview" style="height:180px;background:linear-gradient(135deg,#0a1f1a,#0d2926)">
+      <div style="position:absolute;top:20px;left:20px;color:#34d399;font-size:12px;font-weight:600">SMT 产线 3D 数字孪生</div>
+      <div style="position:absolute;inset:20px;border:1px solid rgba(52,211,153,.2);border-radius:8px;display:flex;align-items:center;justify-content:center">
+        <div style="font-size:32px;opacity:.3">🏭 3D Model</div>
+      </div>
+      <div class="screen-overlay"><span class="screen-tag">预览</span><span class="screen-tag">编辑</span><span class="screen-tag">分享</span></div>
+    </div>
+    <div style="padding:14px 16px">
+      <h4 style="font-size:14px;font-weight:600;margin-bottom:6px">🏭 SMT产线数字孪生大屏</h4>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span class="tag tag-warning">草稿</span>
+        <span style="font-size:11px;color:var(--text-light)">更新于 2026-04-13</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 大屏卡片 4 - 新建占位 -->
+  <div class="card" style="cursor:pointer;border:2px dashed var(--border);background:transparent;box-shadow:none;display:flex;align-items:center;justify-content:center;min-height:260px">
+    <div style="text-align:center;color:var(--text-light)">
+      <div style="font-size:40px;margin-bottom:8px">➕</div>
+      <div style="font-size:14px;font-weight:500">新建大屏</div>
+      <div style="font-size:12px;margin-top:4px">从模板创建或空白开始</div>
+    </div>
+  </div>
+</div>
+
+<!-- 大屏列表表格 -->
+<div class="card" style="margin-top:20px">
+  <div class="card-header">
+    <h3>📋 全部大屏 (18)</h3>
+    <div class="tabs" style="margin:0;position:absolute;left:200px;top:0;bottom:0;border:none">
+      <div class="tab active">全部</div><div class="tab">2D大屏</div><div class="tab">3D大屏</div><div class="tab">GIS大屏</div><div class="tab">手机端</div>
+    </div>
+  </div>
+  <table class="data-table">
+    <tr><th>名称</th><th>类型</th><th>状态</th><th>绑定设备</th><th>访问量(7天)</th><th>更新时间</th><th>操作</th></tr>
+    <tr><td><b>智慧农业监控大屏</b></td><td>2D</td><td><span class="tag tag-success">已发布</span></td><td>86 台</td><td>1,234</td><td>04-14 18:30</td>
+      <td><button class="btn btn-sm btn-outline">预览</button> <button class="btn btn-sm btn-outline">编辑</button></td></tr>
+    <tr><td><b>城市排水GIS大屏</b></td><td>GIS</td><td><span class="tag tag-success">已发布</span></td><td>124 台</td><td>892</td><td>04-12 14:20</td>
+      <td><button class="btn btn-sm btn-outline">预览</button> <button class="btn btn-sm btn-outline">编辑</button></td></tr>
+    <tr><td><b>SMT产线数字孪生</b></td><td>3D</td><td><span class="tag tag-warning">草稿</span></td><td>45 台</td><td>--</td><td>04-13 22:10</td>
+      <td><button class="btn btn-sm btn-outline">预览</button> <button class="btn btn-sm btn-outline">编辑</button></td></tr>
+    <tr><td><b>冷链物流监控</b></td><td>2D+移动端</td><td><span class="tag tag-success">已发布</span></td><td>62 台</td><td>567</td><td>04-10 09:00</td>
+      <td><button class="btn btn-sm btn-outline">预览</button> <button class="btn btn-sm btn-outline">编辑</button></td></tr>
+    <tr><td><b>智慧电厂运维</b></td><td>2D</td><td><span class="tag tag-success">已发布</span></td><td>203 台</td><td>2,101</td><td>04-08 16:45</td>
+      <td><button class="btn btn-sm btn-outline">预览</button> <button class="btn btn-sm btn-outline">编辑</button></td></tr>
+  </table>
+</div>
+</section>
+
+
+<!-- ============================================================
+     PAGE 3: 场景管理 (Scene Management)
+     ============================================================ -->
+<section class="page-section" id="page-scene">
+<h2 class="page-title">场景管理</h2>
+<p class="page-desc">将多设备组合为业务场景，实现联动控制与统一监控</p>
+
+<div class="btn-group" style="margin-bottom:20px">
+  <button class="btn btn-primary">➕ 新建场景</button>
+  <button class="btn btn-outline">📂 场景分类</button>
+</div>
+
+<div class="card-grid">
+  <!-- 场景卡片 -->
+  <div class="card">
+    <div class="card-header"><h3>🌾 温室环境监测场景</h3><span class="tag tag-success">运行中</span></div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+        <div style="background:#f9fafb;padding:12px;border-radius:6px"><div style="font-size:11px;color:var(--text-light)">绑定设备</div><div style="font-size:20px;font-weight:700">12 台</div></div>
+        <div style="background:#f9fafb;padding:12px;border-radius:6px"><div style="font-size:11px;color:var(--text-light)">今日告警</div><div style="font-size:20px;font-weight:700;color:var(--warning)">3 次</div></div>
+      </div>
+      <div style="font-size:12px;color:var(--text-secondary)">
+        包含：温湿度×4 / CO₂×2 / 光照×2 / 液位×2 / 风扇×2<br/>
+        关联组态：<a href="#">温室组态图 v2</a> | 关联大屏：<a href="#">智慧农业大屏</a>
+      </div>
+      <div class="btn-group" style="margin-top:14px">
+        <button class="btn btn-sm btn-outline">查看详情</button><button class="btn btn-sm btn-outline">编辑场景</button><button class="btn btn-sm btn-outline">进入组态</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>💧 水位监测场景</h3><span class="tag tag-success">运行中</span></div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+        <div style="background:#f9fafb;padding:12px;border-radius:6px"><div style="font-size:11px;color:var(--text-light)">绑定设备</div><div style="font-size:20px;font-weight:700">8 台</div></div>
+        <div style="background:#f9fafb;padding:12px;border-radius:6px"><div style="font-size:11px;color:var(--text-light)">今日告警</div><div style="font-size:20px;font-weight:700;color:var(--danger)">1 次</div></div>
+      </div>
+      <div style="font-size:12px;color:var(--text-secondary)">
+        包含：液位传感器×6 / 流量计×2<br/>
+        关联组态：-- | 关联大屏：<a href="#">城市排水GIS大屏</a>
+      </div>
+      <div class="btn-group" style="margin-top:14px">
+        <button class="btn btn-sm btn-outline">查看详情</button><button class="btn btn-sm btn-outline">编辑场景</button><button class="btn btn-sm btn-outline">进入组态</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>⚡ 机房动力监控场景</h3><span class="tag tag-warning">部分离线</span></div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+        <div style="background:#f9fafb;padding:12px;border-radius:6px"><div style="font-size:11px;color:var(--text-light)">绑定设备</div><div style="font-size:20px;font-weight:700">24 台</div></div>
+        <div style="background:#f9fafb;padding:12px;border-radius:6px"><div style="font-size:11px;color:var(--text-light)">在线率</div><div style="font-size:20px;font-weight:700;color:var(--warning)">79%</div></div>
+      </div>
+      <div style="font-size:12px;color:var(--text-secondary)">
+        包含：电表×8 / UPS×4 / 温湿度×6 / 烟感×4 / 门禁×2<br/>
+        ⚠️ 有 5 台设备离线需要处理
+      </div>
+      <div class="btn-group" style="margin-top:14px">
+        <button class="btn btn-sm btn-outline">查看详情</button><button class="btn btn-sm btn-outline">编辑场景</button><button class="btn btn-sm btn-outline">进入组态</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 场景列表 -->
+<div class="card" style="margin-top:20px">
+  <div class="card-header"><h3>📋 全部场景 (24)</h3></div>
+  <table class="data-table">
+    <tr><th>场景名称</th><th>类型</th><th>设备数</th><th>在线率</th><th>关联组态</th><th>状态</th><th>操作</th></tr>
+    <tr><td>温室环境监测</td><td>农业</td><td>12</td><td>100%</td><td>温室组态图v2</td><td><span class="tag tag-success">运行中</span></td>
+      <td><button class="btn btn-sm btn-outline">管理</button></td></tr>
+    <tr><td>水位监测</td><td>水利</td><td>8</td><td>87.5%</td><td>--</td><td><span class="tag tag-success">运行中</span></td>
+      <td><button class="btn btn-sm btn-outline">管理</button></td></tr>
+    <tr><td>机房动力监控</td><td>楼宇</td><td>24</td><td>79%</td><td>机房拓扑图</td><td><span class="tag tag-warning">异常</span></td>
+      <td><button class="btn btn-sm btn-outline">管理</button></td></tr>
+    <tr><td>生产线OEE监控</td><td>工业</td><td>36</td><td>97%</td><td>SMT 3D模型</td><td><span class="tag tag-success">运行中</span></td>
+      <td><button class="btn btn-sm btn-outline">管理</button></td></tr>
+    <tr><td>冷链运输追踪</td><td>物流</td><td>62</td><td>94%</td><td>冷链地图</td><td><span class="tag tag-success">运行中</span></td>
+      <td><button class="btn btn-sm btn-outline">管理</button></td></tr>
+  </table>
+</div>
+</section>
+
+
+<!-- ============================================================
+     PAGE 4: 设备管理 (Device Management)
+     ============================================================ -->
+<section class="page-section" id="page-device">
+<h2 class="page-title">设备管理</h2>
+<p class="page-desc">管理所有接入设备的生命周期 — 注册、配置、监控、远程控制</p>
+
+<div class="btn-group" style="margin-bottom:20px">
+  <button class="btn btn-primary">➕ 添加设备</button>
+  <button class="btn btn-outline">📥 批量导入</button>
+  <button class="btn btn-outline">🏷️ AI识别</button>
+</div>
+
+<div class="form-row" style="margin-bottom:16px">
+  <div class="form-group" style="flex:0 0 150px">
+    <label>设备类型</label>
+    <select class="form-control"><option>全部类型</option><option>DI 开关量输入</option><option>DO 开关量输出</option><option>AI 模拟量输入</option><option>AO 模拟量输出</option><option>DAM 子机</option><option>LoRa 子机</option><option>电表</option><option>摄像头</option><option>液位传感器</option></select>
+  </div>
+  <div class="form-group" style="flex:0 0 130px">
+    <label>状态</label>
+    <select class="form-control"><option>全部</option><option>在线</option><option>离线</option><option>告警</option></select>
+  </div>
+  <div class="form-group" style="flex:0 0 140px">
+    <label>所属场景</label>
+    <select class="form-control"><option>全部场景</option><option>温室环境监测</option><option>水位监测</option><option>机房动力</option></select>
+  </div>
+  <div class="form-group" style="flex:1">
+    <label>搜索</label>
+    <input class="form-control" placeholder="设备名称/编号/SN码...">
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3>📡 设备列表 (1,286)</h3>
+    <div class="btn-group"><button class="btn btn-sm btn-outline">导出</button><button class="btn btn-sm btn-outline">批量操作</button></div>
+  </div>
+  <table class="data-table">
+    <tr><th><input type="checkbox"/></th><th>设备编号</th><th>设备名称</th><th>类型</th><th>所属场景</th><th>网关</th><th>状态</th><th>最新数据</th><th>最后通信</th><th>操作</th></tr>
+    <tr>
+      <td><input type="checkbox"/></td>
+      <td><b>DEV-001286</b></td><td>液位传感器-A区#01</td><td><span class="tag tag-info">AI 模拟量</span></td><td>水位监测</td><td>GW-GZ-001</td>
+      <td><span class="status-dot status-online"></span>在线</td>
+      <td style="color:var(--danger);font-weight:600">52mm ⚠️</td>
+      <td>刚刚</td>
+      <td><button class="btn btn-sm btn-outline">详情</button></td>
+    </tr>
+    <tr>
+      <td><input type="checkbox"/></td>
+      <td><b>DEV-001285</b></td><td>温湿度-温室B#03</td><td><span class="tag tag-info">AI 模拟量</span></td><td>温室环境监测</td><td>GW-GZ-002</td>
+      <td><span class="status-dot status-online"></span>在线</td>
+      <td>28.5°C / 72%</td>
+      <td>30秒前</td>
+      <td><button class="btn btn-sm btn-outline">详情</button></td>
+    </tr>
+    <tr>
+      <td><input type="checkbox"/></td>
+      <td><b>DEV-001284</b></td><td>电表-机房主进线</td><td><span class="tag tag-warning">电表</span></td><td>机房动力监控</td><td>GW-GZ-003</td>
+      <td><span class="status-dot status-online"></span>在线</td>
+      <td>386.2 kWh</td>
+      <td>1分钟前</td>
+      <td><button class="btn btn-sm btn-outline">详情</button></td>
+    </tr>
+    <tr>
+      <td><input type="checkbox"/></td>
+      <td><b>DEV-001283</b></td><td>风扇控制器-D01</td><td><span class="tag tag-success">DO 开关量输出</span></td><td>温室环境监测</td><td>GW-GZ-002</td>
+      <td><span class="status-dot status-offline"></span>离线</td>
+      <td>--</td>
+      <td>3小时前</td>
+      <td><button class="btn btn-sm btn-outline">详情</button></td>
+    </tr>
+    <tr>
+      <td><input type="checkbox"/></td>
+      <td><b>DEV-001282</b></td><td>CO₂传感器-C区#02</td><td><span class="tag tag-info">AI 模拟量</span></td><td>温室环境监测</td><td>GW-GZ-002</td>
+      <td><span class="status-dot status-online"></span>在线</td>
+      <td style="color:var(--warning)">512ppm ⚠️</td>
+      <td>45秒前</td>
+      <td><button class="btn btn-sm btn-outline">详情</button></td>
+    </tr>
+    <tr>
+      <td><input type="checkbox"/></td>
+      <td><b>DEV-001281</b></td><td>流量计-主管道#01</td><td><span class="tag tag-info">AI 模拟量</span></td><td>水位监测</td><td>GW-GZ-001</td>
+      <td><span class="status-dot status-online"></span>在线</td>
+      <td>12.3 m³/h</td>
+      <td>15秒前</td>
+      <td><button class="btn btn-sm btn-outline">详情</button></td>
+    </tr>
+  </table>
+  <div style="padding:14px 20px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text-secondary)">
+    <span>显示 1-6 / 共 1,286 条</span>
+    <div style="display:flex;gap:4px"><button class="btn btn-sm btn-outline">上一页</button><button class="btn btn-sm btn-primary">1</button><button class="btn btn-sm btn-outline">2</button><button class="btn btn-sm btn-outline">3</button><span>...</span><button class="btn btn-sm btn-outline">215</button><button class="btn btn-sm btn-outline">下一页</button></div>
+  </div>
+</div>
+</section>
+
+
+<!-- ============================================================
+     PAGE 5: 网关管理 (Gateway Management)
+     ============================================================ -->
+<section class="page-section" id="page-gateway">
+<h2 class="page-title">网关管理</h2>
+<p class="page-desc">管理 DTU/网关硬件 — 参数配置、固件升级、在线监控、SD-VPN 远程访问</p>
+
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#e0f2fe;color:#0284c7">🌐</div>
+    <div class="stat-info"><h3>46</h3><p>网关总数</p></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#e6f4ea;color:#34a853">✅</div>
+    <div class="stat-info"><h3>24</h3><p>在线</p><span class="trend trend-up">↑ 52.2%</span></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#fce8e6;color:#ea4335">❌</div>
+    <div class="stat-info"><h3>22</h3><p>离线</p><span class="trend trend-down">需排查</span></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#f3e8ff;color:#9333ea">🔄</div>
+    <div class="stat-info"><h3>3</h3><p>待升级固件</p></div>
+  </div>
+</div>
+
+<div class="btn-group" style="margin-bottom:20px">
+  <button class="btn btn-primary">➕ 注册新网关</button>
+  <button class="btn btn-outline">📤 批量配置下发</button>
+  <button class="btn btn-outline">🔄 固件升级</button>
+  <button class="btn btn-outline">🔒 SD-VPN 管理</button>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3>🌐 网关列表 (46)</h3></div>
+  <table class="data-table">
+    <tr><th>网关SN</th><th>名称</th><th>型号</th><th>位置</th><th>固件版本</th><th>信号强度</th><th>状态</th><th>下挂设备</th><th>最后上线</th><th>操作</th></tr>
+    <tr>
+      <td><b>USR-G806-A001</b></td><td>广州总部-主网关</td><td>USR-G806</td><td>广州市天河区</td><td>v2.4.1</td>
+      <td><span style="color:var(--success)">●●●○○ -67dBm</span></td>
+      <td><span class="status-dot status-online"></span>在线</td>
+      <td>186 台</td><td>刚刚</td>
+      <td><button class="btn btn-sm btn-outline">参数</button> <button class="btn btn-sm btn-outline">VPN</button></td>
+    </tr>
+    <tr>
+      <td><b>USR-G806-A002</b></td><td>深圳分部-主网关</td><td>USR-G806</td><td>深圳市南山区</td><td>v2.4.1</td>
+      <td><span style="color:var(--success)">●●●○○ -71dBm</span></td>
+      <td><span class="status-dot status-online"></span>在线</td>
+      <td>142 台</td><td>10秒前</td>
+      <td><button class="btn btn-sm btn-outline">参数</button> <button class="btn btn-sm btn-outline">VPN</button></td>
+    </tr>
+    <tr>
+      <td><b>USR-G806-A003</b></td><td>上海数据中心</td><td>USR-G806</td><td>上海市浦东新区</td><td>v2.3.8</td>
+      <td><span style="color:var(--success)">●●●●○ -55dBm</span></td>
+      <td><span class="status-dot status-online"></span>在线</td>
+      <td>198 台</td><td>5秒前</td>
+      <td><button class="btn btn-sm btn-outline">参数</button> <button class="btn btn-sm btn-outline">VPN</button> <span class="tag tag-warning">可升级</span></td>
+    </tr>
+    <tr>
+      <td><b>USR-G806-B001</b></td><td>东莞工厂-车间A</td><td>USR-G806</td><td>东莞市南城区</td><td>v2.4.0</td>
+      <td><span style="color:var(--warning)">●●○○○ -82dBm</span></td>
+      <td><span class="status-dot status-warn"></span>弱信号</td>
+      <td>89 台</td><td>2分钟前</td>
+      <td><button class="btn btn-sm btn-outline">参数</button> <button class="btn btn-sm btn-outline">VPN</button></td>
+    </tr>
+    <tr>
+      <td><b>USR-G806-B003</b></td><td>深圳SZ-003</td><td>USR-G806</td><td>深圳市福田区</td><td>v2.4.1</td>
+      <td><span>--</span></td>
+      <td><span class="status-dot status-offline"></span>离线</td>
+      <td>45 台</td><td>1小时前</td>
+      <td><button class="btn btn-sm btn-outline">诊断</button> <button class="btn btn-sm btn-outline">重启</button></td>
+    </tr>
+  </table>
+</div>
+</section>
+
+
+<!-- ============================================================
+     PAGE 6: 数据中心 (Data Center)
+     ============================================================ -->
+<section class="page-section" id="page-datacenter">
+<h2 class="page-title">数据中心</h2>
+<p class="page-desc">历史数据存储、统计分析、报表导出 — 让数据产生价值</p>
+
+<div class="tabs">
+  <div class="tab active">实时监控</div><div class="tab">历史查询</div><div class="tab">统计报表</div><div class="tab">自定义报表</div>
+</div>
+
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#e8f0fe;color:#1a73e8">💾</div>
+    <div class="stat-info"><h3>126 GB</h3><p>本月数据量</p><span class="trend trend-up">↑ +12% vs上月</span></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#e6f4ea;color:#34a853">📊</div>
+    <div class="stat-info"><h3>2.8亿</h3><p>数据点/天</p></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon" style="background:#fef7e0;color:#f9ab00">📄</div>
+    <div class="stat-info"><h3>156</h3><p>本月报表数</p></div>
+  </div>
+</div>
+
+<!-- 实时监控图表区 -->
+<div class="card-grid">
+  <div class="card" style="grid-column:span 2">
+    <div class="card-header">
+      <h3>📈 设备数据实时曲线</h3>
+      <div class="form-row" style="margin:0">
+        <select class="form-control" style="flex:0 0 180px"><option>液位传感器-A区#01</option><option>温湿度-温室B#03</option><option>电表-机房主进线</option></select>
+        <select class="form-control" style="flex:0 0 100px"><option>近1小时</option><option>近6小时</option><option>近24小时</option><option>近7天</option></select>
+      </div>
+    </div>
+    <div class="card-body">
+      <!-- 模拟折线图 -->
+      <svg width="100%" height="220" viewBox="0 0 800 220">
+        <defs>
+          <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a73e8" stop-opacity=".3"/><stop offset="100%" stop-color="#1a73e8" stop-opacity="0"/></linearGradient>
+        </defs>
+        <!-- 网格线 -->
+        <g stroke="#f0f0f0" stroke-width="1"><line x1="0" y1="40" x2="800" y2="40"/><line x1="0" y1="80" x2="800" y2="80"/><line x1="0" y1="120" x2="800" y2="120"/><line x1="0" y1="160" x2="800" y2="160"/></g>
+        <!-- 阈值线 -->
+        <line x1="0" y1="50" x2="800" y2="50" stroke="#ea4335" stroke-dasharray="5,5" stroke-width="1"/>
+        <text x="805" y="54" fill="#ea4335" font-size="10">阈值 50mm</text>
+        <!-- 数据填充 -->
+        <path d="M0,170 Q50,165 100,155 T200,145 T300,120 T400,90 T500,55 T550,45 T600,58 T650,70 T700,62 T750,68 T800,65 L800,220 L0,220 Z" fill="url(#chartGrad)"/>
+        <!-- 曲线 -->
+        <path d="M0,170 Q50,165 100,155 T200,145 T300,120 T400,90 T500,55 T550,45 T600,58 T650,70 T700,62 T750,68 T800,65" fill="none" stroke="#1a73e8" stroke-width="2.5"/>
+        <!-- 当前值标注 -->
+        <circle cx="800" cy="65" r="5" fill="#1a73e8"/>
+        <rect x="760" y="25" width="70" height="24" rx="4" fill="#1a73e8"/><text x="795" y="41" fill="white" font-size="11" text-anchor="middle" font-weight="bold">52 mm</text>
+        <!-- X轴标签 -->
+        <g fill="#9ca3af" font-size="10">
+          <text x="0" y="215">05:00</text><text x="133" y="215">05:10</text><text x="266" y="215">05:20</text>
+          <text x="400" y="215">05:30</text><text x="533" y="215">05:40</text><text x="666" y="215">05:50</text>
+          <text x="780" y="215">06:00</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>📋 数据统计摘要</h3></div>
+    <div class="card-body">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--text-secondary)">当前值</span><b style="color:var(--danger)">52.0 mm</b></div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--text-secondary)">最大值(24h)</span><b>54.2 mm</b></div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--text-secondary)">最小值(24h)</span><b>43.1 mm</b></div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--text-secondary)">平均值(24h)</span><b>48.6 mm</b></div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--text-secondary)">超阈值次数</span><b style="color:var(--danger)">3 次</b></div></div>
+        <hr style="border:none;border-top:1px solid var(--border)"/>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--text-secondary)">数据完整性</span><b style="color:var(--success)">99.2%</b></div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--text-secondary)">采集频率</span><b>每 10 秒</b></div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--text-secondary)">数据保留期</span><b>365 天</b></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 报表列表 -->
+<div class="card" style="margin-top:16px">
+  <div class="card-header"><h3>📄 近期报表</h3><button class="btn btn-sm btn-primary">+ 新建报表</button></div>
+  <table class="data-table">
+    <tr><th>报表名称</th><th>类型</th><th>时间范围</th><th>生成时间</th><th>大小</th><th>操作</th></tr>
+    <tr><td>2026年4月设备运行月报</td><td>月报</td><td>2026-04-01 ~ 04-15</td><td>今天 06:00</td><td>2.3 MB</td>
+      <td><button class="btn btn-sm btn-outline">预览</button> <button class="btn btn-sm btn-outline">下载Excel</button> <button class="btn btn-sm btn-outline">下载PDF</button></td></tr>
+    <tr><td>各区域能耗对比分析</td><td>自定义</td><td>2026-Q1</td><td>昨天 08:00</td><td>1.8 MB</td>
+      <td><button class="btn btn-sm btn-outline">预览</button> <button class="btn btn-sm btn-outline">下载Excel</button> <button class="btn btn-sm btn-outline">下载PDF</button></td></tr>
+    <tr><td>设备故障率TOP10</td><td>统计</td><td>2026-04</td><td>04-14 06:00</td><td>856 KB</td>
+      <td><button class="btn btn-sm btn-outline">预览</button> <button class="btn btn-sm btn-outline">下载Excel</button> <button class="btn btn-sm btn-outline">下载PDF</button></td></tr>
+  </table>
+</div>
+</section>
+
+
+<!-- ============================================================
+     PAGE 7: 报警中心 (Alarm Center)
+     ============================================================ -->
+<section class="page-section" id="page-alarm">
+<h2 class="page-title">报警中心</h2>
+<p class="page-desc">完整的告警链路 — 触发 → 推送 → 确认 → 处理 → 归档</p>
+
+<div class="tabs">
+  <div class="tab active">告警记录 (<b style="color:var(--danger)">47</b>)</div><div class="tab">告警规则</div><div class="tab">推送配置</div><div class="tab">联系人管理</div>
+</div>
+
+<div class="stats-row">
+  <div class="stat-card"><div class="stat-icon" style="background:#fce8e6;color:#ea4335">🔴</div><div class="stat-info"><h3>12</h3><p>未确认</p></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#fef7e0;color:#f9ab00">🟡</div><div class="stat-info"><h3>19</h3><p>处理中</p></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#e6f4ea;color:#34a853">🟢</div><div class="stat-info"><h3>1,204</h3><p>已解决(本月)</p></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#e8f0fe;color:#1a73e8">⏱️</div><div class="stat-info"><h3>3.2 min</h3><p>平均响应时间</p></div></div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h3>🚨 当前告警</h3>
+    <div class="form-row" style="margin:0;gap:8px">
+      <select class="form-control" style="flex:0 0 110px;font-size:12px"><option>全部级别</option><option>严重</option><option>警告</option><option>提示</option></select>
+      <select class="form-control" style="flex:0 0 120px;font-size:12px"><option>全部状态</option><option>未确认</option><option>处理中</option></select>
+      <button class="btn btn-sm btn-outline">一键确认全部</button>
+    </div>
+  </div>
+  <table class="data-table">
+    <tr><th>级别</th><th>告警信息</th><th>设备</th><th>场景</th><th>触发时间</th><th>持续</th><th>状态</th><th>操作</th></tr>
+    <tr>
+      <td><span class="tag tag-danger">严重</span></td>
+      <td><b>液位超限报警</b> — 当前值 52mm > 阈值 50mm</td>
+      <td>液位传感器-A区#01</td><td>水位监测</td>
+      <td>2026-04-15 05:57:23</td><td>8 分钟</td>
+      <td><span class="tag tag-danger">未确认</span></td>
+      <td><button class="btn btn-sm btn-primary">确认</button> <button class="btn btn-sm btn-outline">处理</button></td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-warning">警告</span></td>
+      <td><b>高温预警</b> — 当前值 38.5°C > 预警阈值 35°C</td>
+      <td>温湿度-温室B#03</td><td>温室环境监测</td>
+      <td>2026-04-15 05:45:12</td><td>20 分钟</td>
+      <td><span class="tag tag-danger">未确认</span></td>
+      <td><button class="btn btn-sm btn-primary">确认</button> <button class="btn btn-sm btn-outline">处理</button></td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-danger">严重</span></td>
+      <td><b>设备离线</b> — 最后心跳 03:42:18</td>
+      <td>网关 GW-SZ-003</td><td>--</td>
+      <td>2026-04-15 03:42:18</td><td>2 小时</td>
+      <td><span class="tag tag-warning">处理中</span></td>
+      <td><button class="btn btn-sm btn-outline">跟进</button> <button class="btn btn-sm btn-outline">处理</button></td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-warning">警告</span></td>
+      <td><b>CO₂浓度偏高</b> — 512ppm > 阈值 450ppm</td>
+      <td>CO₂传感器-C区#02</td><td>温室环境监测</td>
+      <td>2026-04-15 05:30:00</td><td>35 分钟</td>
+      <td><span class="tag tag-warning">处理中</span></td>
+      <td><button class="btn btn-sm btn-outline">跟进</button> <button class="btn btn-sm btn-outline">处理</button></td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-info">提示</span></td>
+      <td><b>电量偏低</b> — 剩余电量 15%</td>
+      <td>LoRa子机-LR-012</td><td>温室环境监测</td>
+      <td>2026-04-15 04:20:00</td><td>1.6 小时</td>
+      <td><span class="tag tag-success">已确认</span></td>
+      <td><button class="btn btn-sm btn-outline">关闭</button></td>
+    </tr>
+  </table>
+</div>
+</section>
+
+
+<!-- ============================================================
+     PAGE 8: 规则引擎 (Rule Engine)
+     ============================================================ -->
+<section class="page-section" id="page-rule">
+<h2 class="page-title">规则引擎</h2>
+<p class="page-desc">自动化规则配置 — IF 触发条件 THEN 执行动作，支持定时、联动、智能告警抑制</p>
+
+<div class="btn-group" style="margin-bottom:20px">
+  <button class="btn btn-primary">➕ 新建规则</button>
+  <button class="btn btn-outline">📥 导入规则包</button>
+  <button class="btn btn-outline">🤖 AI 智能推荐</button>
+</div>
+
+<!-- 规则流程示意 -->
+<div class="rule-flow" style="margin-bottom:24px">
+  <div class="rule-node rule-trigger">IF 液位 > 50mm</div>
+  <span class="rule-arrow">→</span>
+  <div class="rule-node rule-trigger">AND 持续 > 3分钟</div>
+  <span class="rule-arrow">→</span>
+  <div class="rule-node rule-action">THEN 推送告警</div>
+  <span class="rule-arrow">+</span>
+  <div class="rule-node rule-action">THEN 打开阀门#V02</div>
+  <span class="rule-arrow">+</span>
+  <div class="rule-node rule-action">THEN 记录日志</div>
+</div>
+
+<div class="card-grid">
+  <div class="card">
+    <div class="card-header"><h3>🔴 严重规则 (5)</h3></div>
+    <table class="data-table">
+      <tr><th>名称</th><th>触发条件</th><th>动作</th><th>状态</th><th>操作</th></tr>
+      <tr><td>液位超限紧急</td><td>液位>50mm 且持续>3min</td><td>告警+开阀+短信</td><td><span class="tag tag-success">启用</span></td>
+        <td><button class="btn btn-sm btn-outline">编辑</button></td></tr>
+      <tr><td>设备离线紧急</td><td>心跳超时>10min</td><td>告警+建工单+电话</td><td><span class="tag tag-success">启用</span></td>
+        <td><button class="btn btn-sm btn-outline">编辑</button></td></tr>
+      <tr><td>火灾烟雾检测</td><td>烟感=触发</td><td>最高级告警+全渠道推送</td><td><span class="tag tag-success">启用</span></td>
+        <td><button class="btn btn-sm btn-outline">编辑</button></td></tr>
+      </table>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>🟡 预警规则 (8)</h3></div>
+    <table class="data-table">
+      <tr><th>名称</th><th>触发条件</th><th>动作</th><th>状态</th><th>操作</th></tr>
+      <tr><td>高温预警</td><td>温度>35°C</td><td>App推送+记录</td><td><span class="tag tag-success">启用</span></td>
+        <td><button class="btn btn-sm btn-outline">编辑</button></td></tr>
+      <tr><td>CO₂浓度偏高</td><td>CO₂>450ppm</td><td>App推送</td><td><span class="tag tag-success">启用</span></td>
+        <td><button class="btn btn-sm btn-outline">编辑</button></td></tr>
+      <tr><td>电量不足</td><td>电池<20%</td><td>每日汇总提醒</td><td><span class="tag tag-success">启用</span></td>
+        <td><button class="btn btn-sm btn-outline">编辑</button></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>⏰ 定时任务 (6)</h3></div>
+    <table class="data-table">
+      <tr><th>名称</th><th>计划</th><th>动作</th><th>上次执行</th><th>状态</th></tr>
+      <tr><td>每日数据备份</td><td>每天 01:00</td><td>导出+归档</td><td>今天 01:00</td><td><span class="tag tag-success">正常</span></td></tr>
+      <tr><td>日报自动生成</td><td>每天 06:00</td><td>生成PDF报表</td><td>今天 06:00</td><td><span class="tag tag-success">正常</span></td></tr>
+      <tr><td>巡检任务提醒</td><td>每周一 09:00</td><td>创建巡检工单</td><td>04-14 09:00</td><td><span class="tag tag-success">正常</span></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>🤖 AI 增强</h3></div>
+    <div class="card-body">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div style="padding:14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:16px">🤖</span><b>智能异常检测</b><span class="tag tag-success">已启用</span></div>
+          <p style="font-size:12px;color:var(--text-secondary)">基于历史数据学习设备正常运行模式，自动发现异常波动。已为 <b>186</b> 台设备开启。</p>
+        </div>
+        <div style="padding:14px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:16px">💬</span><b>NL 规则描述</b><span class="tag tag-info">Beta</span></div>
+          <p style="font-size:12px;color:var(--text-secondary)">用自然语言描述规则，系统自动转换为逻辑表达式。<br/>例：「当大棚内温度超过35度且持续10分钟以上时，发送微信通知」</p>
+          <button class="btn btn-sm btn-primary" style="margin-top:8px">试试 NL 规则</button>
+        </div>
+        <div style="padding:14px;background:#fafafa;border:1px solid var(--border);border-radius:8px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="font-size:16px">🔇</span><b>告警风暴抑制</b><span class="tag tag-gray">规划中</span></div>
+          <p style="font-size:12px;color:var(--text-secondary)">同一设备短时间内重复告警自动合并，避免消息轰炸。预计 Phase 2 上线。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+
+<!-- ============================================================
+     PAGE 9: 维保管理 (Maintenance Management)
+     ============================================================ -->
+<section class="page-section" id="page-maintenance">
+<h2 class="page-title">维保管理</h2>
+<p class="page-desc">设备全生命周期维护 — 巡检计划 → 报修 → 工单 → 维保档案闭环</p>
+
+<div class="tabs">
+  <div class="tab active">工单总览</div><div class="tab">巡检计划</div><div class="tab">设备档案</div><div class="tab">备件管理</div>
+</div>
+
+<div class="stats-row">
+  <div class="stat-card"><div class="stat-icon" style="background:#fef7e0;color:#f9ab00">📋</div><div class="stat-info"><h3>12</h3><p>进行中</p></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#e8f0fe;color:#1a73e8">⏳</div><div class="stat-info"><h3>5</h3><p>待派单</p></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#e6f4ea;color:#34a853">✅</div><div class="stat-info"><h3>89</h3><p>已完成(本月)</p></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:#fce8e6;color:#ea4335">⏰</div><div class="stat-info"><h3>1</h3><p>即将超时</p></div></div>
+</div>
+
+<div class="card-grid">
+  <!-- 工单列表 -->
+  <div class="card" style="grid-column:span 2">
+    <div class="card-header"><h3>🔧 活跃工单 (12)</h3><button class="btn btn-sm btn-primary">+ 新建工单</button></div>
+    <table class="data-table">
+      <tr><th>工单号</th><th>标题</th><th>设备</th><th>类型</th><th>优先级</th><th>负责人</th><th>状态</th><th>创建时间</th></tr>
+      <tr>
+        <td><b>WO-0415-001</b></td>
+        <td>网关 GW-SZ-003 离线排查</td><td>网关 GW-SZ-003</td><td>维修</td>
+        <td><span class="tag tag-danger">P0 紧急</span></td><td>张工程师</td>
+        <td><span class="tag tag-warning">处理中</span></td>
+        <td>03:42</td>
+      </tr>
+      <tr>
+        <td><b>WO-0415-002</b></td>
+        <td>液位传感器 A区#01 校准</td><td>液位-A区#01</td><td>校准</td>
+        <td><span class="tag tag-warning">P1 高</span></td><td>李技术员</td>
+        <td><span class="tag tag-warning">处理中</span></td>
+        <td>05:58</td>
+      </tr>
+      <tr>
+        <td><b>WO-0414-015</b></td>
+        <td>温室B区风机季度保养</td><td>风扇-D01~D04</td><td>保养</td>
+        <td><span class="tag tag-info">P2 中</span></td><td>王师傅</td>
+        <td><span class="tag tag-success">已完成</span></td>
+        <td>昨日 09:00</td>
+      </tr>
+      <tr>
+        <td><b>WO-0414-016</b></td><td>UPS电池更换</td><td>UPS-机房-01</td><td>更换</td>
+        <td><span class="tag tag-warning">P1 高</span></td><td>待分配</td>
+        <td><span class="tag tag-gray">待派单</span></td>
+        <td>昨日 14:20</td>
+      </tr>
+      <tr>
+        <td><b>WO-0413-008</b></td><td>SMT车间设备年度巡检</td><td>36 台设备</td><td>巡检</td>
+        <td><span class="tag tag-gray">P3 低</span></td><td>赵工</td>
+        <td><span class="tag tag-success">已完成</span></td>
+        <td>04-13</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- 巡检日历/计划 -->
+  <div class="card">
+    <div class="card-header"><h3>📅 本周巡检计划</h3></div>
+    <div class="card-body">
+      <div style="font-size:12px;color:var(--text-secondary);margin-bottom:12px">2026-04-14 ~ 04-20</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;background:#f0fdf4;border-radius:6px;border-left:3px solid var(--success)">
+          <div style="font-weight:600;font-size:12px;color:var(--success);min-width:50px">04-15</div>
+          <div><div style="font-size:13px;font-weight:500">广州总部 月度例行巡检</div><div style="font-size:11px;color:var(--text-light)">覆盖 186 台设备 | 张工程师负责</div></div>
+          <span class="tag tag-success">按计划</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;background:#eff6ff;border-radius:6px;border-left:3px solid var(--primary)">
+          <div style="font-weight:600;font-size:12px;color:var(--primary);min-width:50px">04-16</div>
+          <div><div style="font-size:13px;font-weight:500">深圳分部 季度深度巡检</div><div style="font-size:11px;color:var(--text-light)">覆盖 142 台设备 | 李技术员负责</div></div>
+          <span class="tag tag-info">待执行</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;background:#fffbeb;border-radius:6px;border-left:3px solid var(--warning)">
+          <div style="font-weight:600;font-size:12px;color:var(--warning);min-width:50px">04-18</div>
+          <div><div style="font-size:13px;font-weight:500">UPS电池健康度检查</div><div style="font-size:11px;color:var(--text-light)">机房 4 台 UPS | 外部服务商</div></div>
+          <span class="tag tag-warning">待安排</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;background:#f9fafb;border-radius:6px;border-left:3px solid var(--border)">
+          <div style="font-weight:600;font-size:12px;color:var(--text-light);min-width:50px">04-20</div>
+          <div><div style="font-size:13px;font-weight:500">消防系统年度检测</div><div style="font-size:11px;color:var(--text-light)">全部烟感+喷淋系统 | 第三方机构</div></div>
+          <span class="tag tag-gray">已预约</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 维保统计 -->
+  <div class="card">
+    <div class="card-header"><h3>📊 维保效率指标</h3></div>
+    <div class="card-body">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px">按时完成率</span><b style="color:var(--success)">92%</b></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:92%;background:var(--success)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px">首次修复成功率</span><b style="color:var(--success)">87%</b></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:87%;background:var(--success)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px">平均响应时间</span><b>28 分钟</b></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:70%;background:var(--primary)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px">平均修复时长</span><b>3.2 小时</b></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:55%;background:var(--warning)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px">客户满意度</span><b style="color:var(--primary)">4.6 / 5.0</b></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:92%;background:var(--primary)"></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 设备档案快捷入口 -->
+  <div class="card">
+    <div class="card-header"><h3>📁 设备档案速查</h3></div>
+    <div class="card-body">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;background:#f9fafb;border-radius:6px">
+          <div><b>液位传感器-A区#01</b><br/><span style="font-size:11px;color:var(--text-light)">安装日期: 2024-06-15 | 已运行 671 天</span></div>
+          <button class="btn btn-sm btn-outline">查看档案</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;background:#f9fafb;border-radius:6px">
+          <div><b>网关 GW-GZ-001</b><br/><span style="font-size:11px;color:var(--text-light)">安装日期: 2023-03-20 | 已运行 1127 天</span></div>
+          <button class="btn btn-sm btn-outline">查看档案</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;background:#f9fafb;border-radius:6px">
+          <div><b>电表-机房主进线</b><br/><span style="font-size:11px;color:var(--text-light)">安装日期: 2022-11-08 | 已运行 1254 天</span></div>
+          <button class="btn btn-sm btn-outline">查看档案</button>
+        </div>
+        <button class="btn btn-outline" style="width:100%;justify-content:center;margin-top:4px">搜索更多设备档案...</button>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+  </div><!-- /.content -->
+</main><!-- /.main -->
+
+<script>
+// Navigation switching
+function switchPage(pageId) {
+  // Update nav items
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.classList.toggle('active', item.dataset.page === pageId);
+  });
+  // Update page sections
+  document.querySelectorAll('.page-section').forEach(section => {
+    section.classList.toggle('active', section.id === 'page-' + pageId);
+  });
+  // Update breadcrumb
+  const names = {
+    dashboard:'工作台', screen:'大屏管理', scene:'场景管理',
+    device:'设备管理', gateway:'网关管理', datacenter:'数据中心',
+    alarm:'报警中心', rule:'规则引擎', maintenance:'维保管理'
+  };
+  document.getElementById('breadcrumb').innerHTML = '工作台 / <strong>' + (names[pageId] || pageId) + '</strong>';
+}
+// Click nav items
+document.querySelectorAll('.nav-item[data-page]').forEach(item => {
+  item.addEventListener('click', () => switchPage(item.dataset.page));
+});
+// Tab switching within pages
+document.querySelectorAll('.tabs').forEach(tabContainer => {
+  tabContainer.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabContainer.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+});
+// Mini chart hover effect
+document.querySelectorAll('.mc-bar').forEach(bar => {
+  bar.style.height = Math.max(30, Math.random() * 90) + '%';
+});
+</script>
+</body>
+</html>
